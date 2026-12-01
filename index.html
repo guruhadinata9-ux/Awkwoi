@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find the Silent Letter</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#172033}
+main{max-width:760px;margin:28px auto;padding:20px}
+.card{background:white;border-radius:18px;padding:24px;box-shadow:0 8px 28px #15294b18}
+h1{text-align:center;margin:0 0 8px;color:#174ea6}.sub{text-align:center;color:#5b6577;margin:0 0 22px}
+.progress{height:8px;background:#e8edf5;border-radius:20px;overflow:hidden;margin:16px 0 24px}.bar{height:100%;background:#2878dc;width:0}
+.qnum{font-size:14px;color:#687386;text-align:center}.word{font-size:42px;letter-spacing:5px;text-align:center;margin:18px 0 8px}
+.prompt{text-align:center;font-size:18px;margin-bottom:20px}
+.options{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+button{border:1px solid #ccd5e2;background:#fff;border-radius:12px;padding:15px;font-size:20px;cursor:pointer}
+button:hover{border-color:#2878dc;background:#f2f7ff}.choice.selected{background:#e7f0ff;border:2px solid #2878dc}
+.actions{display:flex;gap:10px;margin-top:20px}.actions button{flex:1;font-size:16px}
+#feedback{margin-top:16px;text-align:center;font-weight:bold;min-height:24px}
+input{padding:12px;border:1px solid #ccd5e2;border-radius:10px;font-size:16px;width:100%;margin:8px 0 16px}
+#result{display:none;text-align:center}#result h2{color:#174ea6}
+.small{font-size:13px;color:#6b7280;text-align:center;margin-top:20px}
+@media(max-width:520px){main{padding:12px}.card{padding:18px}.word{font-size:34px}}
+</style>
+</head>
+<body>
+<main>
+<section class="card" id="intro">
+<h1>FIND THE SILENT LETTER</h1>
+<p class="sub">A spelling and pronunciation mini game</p>
+<label for="player">Your name</label>
+<input id="player" placeholder="Enter your name">
+<p>Read each word and choose the letter that is written but not pronounced.</p>
+<button style="width:100%" onclick="start()">Start Quiz</button>
+<p class="small">10 questions · One point for each correct answer</p>
+</section>
+<section class="card" id="quiz" style="display:none">
+<div class="qnum" id="qnum"></div><div class="progress"><div class="bar" id="bar"></div></div>
+<div class="word" id="word"></div><div class="prompt">Which letter is silent?</div>
+<div class="options" id="options"></div>
+<div id="feedback"></div>
+<div class="actions"><button id="next" onclick="next()" disabled>Next</button></div>
+</section>
+<section class="card" id="result">
+<h1>QUIZ COMPLETED!</h1><h2 id="score"></h2><p id="message"></p>
+<button onclick="location.reload()">Try Again</button>
+</section>
+</main>
+<script>
+const questions=[
+ {w:"KNIFE",a:["K","N","I","F"],c:"K"},
+ {w:"WRITE",a:["W","R","I","T"],c:"W"},
+ {w:"KNIGHT",a:["K","N","G","T"],c:"K"},
+ {w:"LAMB",a:["L","A","M","B"],c:"B"},
+ {w:"DOUBT",a:["D","O","U","B"],c:"B"},
+ {w:"PSYCHOLOGY",a:["P","S","Y","O"],c:"P"},
+ {w:"WRONG",a:["W","R","O","G"],c:"W"},
+ {w:"ISLAND",a:["I","S","L","D"],c:"S"},
+ {w:"HONEST",a:["H","O","N","T"],c:"H"},
+ {w:"LISTEN",a:["L","I","S","T"],c:"T"}
+];
+let i=0,score=0,chosen=false,name="";
+function start(){name=document.getElementById('player').value.trim()||"Participant";document.getElementById('intro').style.display='none';document.getElementById('quiz').style.display='block';show()}
+function show(){
+ chosen=false;document.getElementById('qnum').textContent=`Question ${i+1} of ${questions.length}`;
+ document.getElementById('bar').style.width=((i)/questions.length*100)+'%';
+ document.getElementById('word').textContent=questions[i].w;
+ document.getElementById('feedback').textContent='';
+ document.getElementById('next').disabled=true;
+ const box=document.getElementById('options');box.innerHTML='';
+ questions[i].a.forEach(x=>{let b=document.createElement('button');b.className='choice';b.textContent=x;b.onclick=()=>pick(x,b);box.appendChild(b)});
+}
+function pick(x,b){
+ if(chosen)return;chosen=true;
+ document.querySelectorAll('.choice').forEach(el=>el.disabled=true);
+ b.classList.add('selected');
+ if(x===questions[i].c){score++;document.getElementById('feedback').textContent='Answer submitted!';}
+ else{document.getElementById('feedback').textContent='Answer submitted!';}
+ document.getElementById('next').disabled=false;
+}
+function next(){
+ if(i<questions.length-1){i++;show();return}
+ document.getElementById('quiz').style.display='none';document.getElementById('result').style.display='block';
+ document.getElementById('bar').style.width='100%';
+ document.getElementById('score').textContent=`${name}, your score: ${score} / 10`;
+ document.getElementById('message').textContent='Thank you for playing!';
+}
+</script>
+</body>
+</html>
